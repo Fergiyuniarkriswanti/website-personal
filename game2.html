@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Digital Twin Pertanian Era Industri 5.0</title>
+<style>
+  :root{
+    --bg:#e6f6e9; --card:#fff; --muted:#6b6b6b; --accent:#2f9a3f;
+    --danger:#d9534f; --warn:#f0ad4e; --good:#5cb85c;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  body{
+   margin:0;
+    /* --- MODIFIKASI DI SINI: BACKGROUND GAMBAR --- */
+    background-image: url('img/9412.jpg_wh860.jpg'); /* Ganti dengan URL gambar Anda */
+    background-size: cover; /* Menyesuaikan ukuran gambar agar menutupi seluruh area */
+    background-position: center; /* Memposisikan gambar di tengah */
+    background-repeat: no-repeat; /* Mencegah gambar berulang */
+    background-attachment: fixed; /* Membuat gambar tetap saat di-scroll */
+    color:#213;
+  }
+  .app{
+    max-width:1200px; margin:18px auto; padding:18px; display:grid; grid-template-columns: 1fr 380px; gap:16px;
+    background: rgba(255, 255, 255, 0.9); /* Sedikit lebih solid agar konten lebih jelas */
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    backdrop-filter: blur(3px); /* Blur sedikit agar latar belakang tetap terlihat */
+  }
+  header{ grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1{ margin:0; font-size:20px; }
+  .top-controls{ display:flex; gap:8px; align-items:center; }
+  .btn{ padding:8px 12px; border-radius:8px; border:0; cursor:pointer; background:var(--accent); color:white; font-weight:700; }
+  .btn.secondary{ background:#fff; border:1px solid #ddd; color:#333; font-weight:600; }
+  .panel{ background:var(--card); border-radius:12px; padding:12px; box-shadow: 0 8px 20px rgba(20,30,20,0.06); }
+  /* Farm grid */
+  .farm{ display:grid; grid-template-columns: repeat(4,1fr); gap:10px; padding:12px; }
+  .plot{
+    /* Latar belakang plot lebih natural */
+    background: url('img/unnamed.png') no-repeat center center;
+    background-size: cover;
+    border-radius:8px; min-height:96px; position:relative; overflow:hidden; border:2px solid rgba(0,0,0,0.05); padding:6px;
+  }
+  .soil{
+    position:absolute; inset:8px; border-radius:6px;
+    /* Tekstur tanah lebih gelap dan realistis */
+    background: url('img/unnamed.png') no-repeat center center;
+    background-size: cover;
+    background-color: rgba(0, 0, 0, 0.3); /* Overlay gelap agar teks putih tetap terbaca */
+    display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:12px;
+  }
+  .plant { text-align:center; pointer-events:none; }
+  .plant .sprout{ transform-origin:center bottom; transition:transform 0.4s linear; display:block; }
+  .progress{ position:absolute; left:8px; right:8px; bottom:8px; height:10px; background:rgba(255,255,255,0.35); border-radius:6px; overflow:hidden; }
+  .progress > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#7ee08a,#2db85a); transition:width 0.6s ease; }
+
+  /* right column */
+  .right { display:flex; flex-direction:column; gap:12px; }
+  .row{ display:flex; gap:8px; align-items:center; margin-top:6px; }
+  label{ font-size:13px; color:var(--muted); }
+
+  /* status indicators */
+  .status { padding:8px 10px; border-radius:10px; font-weight:700; display:inline-block; }
+  .status.good{ background:rgba(92,184,92,0.12); color:var(--good); }
+  .status.warn{ background:rgba(240,173,78,0.12); color:var(--warn); }
+  .status.bad{ background:rgba(217,83,79,0.12); color:var(--danger); }
+
+  /* weather visual */
+  .weather { height:120px; border-radius:10px; background:linear-gradient(#bfe3ff,#88c0ff); display:flex; align-items:center; justify-content:center; font-weight:800; color:#053b6b; position:relative; overflow:hidden;}
+  .cloud{ position:absolute; top:12px; left:20px; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.12)); opacity:0.95;}
+  .rain-drop{ position:absolute; width:3px; height:12px; background:#7ec8ff; left:60px; top:48px; border-radius:10px; opacity:0; animation:rain 0.7s linear infinite; }
+  @keyframes rain { 0%{ transform:translateY(-6px); opacity:1 } 100%{ transform:translateY(18px); opacity:0 } }
+
+  /* small UI */
+  .shop-list{ display:grid; gap:8px; }
+  .shop-item{ display:flex; justify-content:space-between; align-items:center; padding:8px; border-radius:8px; background:#fbfffb; }
+  .tools{ display:flex; gap:6px; flex-wrap:wrap; }
+  .tool{ padding:8px 10px; border-radius:8px; background:#49ff1c; border:1px solid #eee; cursor:pointer; }
+  .log{ max-height:160px; overflow:auto; font-size:13px; color:var(--muted); }
+
+  .xpbar{ height:12px; background:#f1f1f1; border-radius:999px; overflow:hidden; margin-top:8px; }
+  .xpbar > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffd86b,#ffb347); transition:width 0.4s ease; }
+
+  .inventory{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .inv-item{ padding:6px 8px; border-radius:6px; background:#b62e2e; border:1px solid #eee; font-size:13px; }
+
+  footer{ grid-column:1/-1; text-align:center; color:var(--muted); margin-top:6px; font-size:13px; }
+
+  /* responsive */
+  @media (max-width:980px){ .app{ grid-template-columns:1fr; } .weather{ height:100px;} }
+
+  /* Modal for plot info and tips */
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0, 0, 0, 0.45);
+    display:none; align-items:center; justify-content:center; z-index:1000;
+  }
+  .modal{
+    background:white; padding:20px; border-radius:12px;
+    min-width:300px; max-width:500px; box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    color:#213;
+  }
+  .modal h3{ margin-top:0; color:var(--accent); }
+  .modal-close{
+    float:right; background:none; border:none; font-size:20px;
+    cursor:pointer; color:#6b6b6b;
+  }
+
+  /* Digital Twin Dashboard styles */
+  .dashboard-section {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+  .dashboard-section h4 {
+    margin-bottom: 8px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-container {
+    background: #f8f8f8;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .chart-container canvas {
+    max-width: 100%;
+    height: 100px; /* Fixed height for simplicity */
+  }
+  .ai-prediction {
+    background: #e6f6e9;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 14px;
+    color: #2f9a3f;
+    margin-top: 10px;
+  }
+  .leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px dotted #eee;
+    font-size: 14px;
+  }
+  .leaderboard-item:last-child {
+    border-bottom: none;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Digital Twin Pertanian Era Industri 5.0</h1>
+      <div style="font-size:13px; color:var(--muted)">Siklus waktu nyata • Cuaca dinamis • Progress & kesehatan tanaman • XP & Level</div>
+    </div>
+
+    <div class="top-controls">
+      <div style="font-size:13px; color:var(--muted)">💰 Koin: <span id="coins">0</span></div>
+      <div style="font-size:13px; color:var(--muted); margin-left:8px;">🌟 Level: <strong id="playerLevel">1</strong></div>
+      <div style="width:140px; margin-left:8px;">
+        <div class="xpbar" title="XP"><i id="xpFill"></i></div>
+      </div>
+      <button class="btn secondary" id="saveBtn">💾 Simpan</button>
+      <button class="btn" id="resetBtn" title="Reset data">🔄 Reset</button>
+    </div>
+  </header>
+
+  <!-- LEFT: FARM -->
+  <section class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div>
+        <strong>🌱 Lahan</strong><div style="font-size:13px;color:var(--muted)">Klik plot untuk aksi</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)">⏰ Waktu game: <span id="gameTime">--</span></div>
+    </div>
+
+    <div style="margin-bottom:8px; display:flex; gap:8px; align-items:center;">
+      <label>Pilih tanaman default saat tanam (hand):</label>
+      <select id="defaultSeed">
+        <option value="corn">Jagung (Cepat)</option>
+        <option value="wheat">Padi (Murah, cepat)</option>
+        <option value="tomato">Tomat (Lama, bernilai)</option>
+      </select>
+      <div style="margin-left:auto; font-size:13px; color:var(--muted)">🛠️ Tool aktif: <span id="activeTool">hand</span></div>
+    </div>
+
+    <div class="farm" id="farmGrid" aria-label="Lahan pertanian">
+      <!-- plots generated by JS -->
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">
+      <div class="tools" id="toolsBar">
+        <div class="tool" data-tool="hand">✋ Tangan</div>
+        <div class="tool" data-tool="bucket">🪣 Ember (siram)</div>
+        <div class="tool" data-tool="sprinkler">🚿 Sprinkler (auto)</div>
+      </div>
+      <div style="margin-left:auto;">
+        <label>Skala waktu: </label>
+        <select id="timeScale">
+          <option value="1">1 jam nyata = 1 hari (standar)</option>
+          <option value="0.5">Debug: 30m = 1 hari</option>
+          <option value="0.0833">Debug cepat: 5m = 1 hari</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Digital Twin Dashboard -->
+    <div class="dashboard-section">
+      <h4>📊 Digital Twin Dashboard</h4>
+      <div style="font-size:13px;color:var(--muted)">Data sensor real-time & prediksi AI</div>
+      <div style="margin-top:8px; display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label style="font-weight:bold;">💧 Kelembapan Tanah Rata-rata:</label>
+          <span id="avgMoisture" style="font-weight:bold; color:var(--accent);">--%</span>
+        </div>
+        <div style="flex:1;">
+          <label style="font-weight:bold;">🌡️ Suhu Lingkungan:</label>
+          <span id="envTemp" style="font-weight:bold; color:var(--accent);">--°C</span>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="moistureChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+      </div>
+
+      <div class="ai-prediction" id="aiPrediction">
+        <!-- AI prediction will be inserted here -->
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: STATUS, WEATHER, SHOP -->
+  <aside class="right">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><strong>❤️ Status Pertanian</strong><div style="font-size:13px;color:var(--muted)">Kesehatan tanaman & kelembapan</div></div>
+        <div id="farmHealth" class="status good">Sehat</div>
+      </div>
+      <div style="margin-top:8px;">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label>☁️ Cuaca sekarang:</label><div id="weatherLabel" style="font-weight:800;color:#234;">--</div>
+        </div>
+        <div style="margin-top:8px;">
+          <div class="weather" id="weatherVisual">
+            <div class="cloud" id="cloudEl">☁️</div>
+            <div id="weatherIcon" style="font-size:30px;">🌤️</div>
+            <div class="rain-drop" id="rain1"></div>
+            <div class="rain-drop" id="rain2" style="left:100px; animation-delay:0.12s;"></div>
+            <div class="rain-drop" id="rain3" style="left:140px; animation-delay:0.2s;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong>🛒 Toko & Ekonomi</strong>
+      <div style="font-size:13px;color:var(--muted); margin-top:6px">Level mengunci beberapa item (sprinkler level 2+)</div>
+      <div style="margin-top:8px;" class="shop-list" id="shopList">
+        <!-- items -->
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong>🎯 Misi Harian</strong>
+      <div id="dailyQuest" style="margin-top:8px; font-size:14px;">Memuat...</div>
+      <div style="margin-top:8px;">
+        <button class="btn secondary" id="claimQuest">✅ Tuntaskan</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong>🎒 Inventory</strong>
+      <div class="inventory" id="inventory"></div>
+    </div>
+
+    <div class="panel">
+      <strong>🏆 Leaderboard (Simulasi)</strong>
+      <div id="leaderboard" style="margin-top:8px;">
+        <div class="leaderboard-item"><span>Player 1</span><span>150 Koin</span></div>
+        <div class="leaderboard-item"><span>Player 2</span><span>120 Koin</span></div>
+        <div class="leaderboard-item"><span>Player 3</span><span>90 Koin</span></div>
+        <!-- Player's score will be updated here -->
+        <div class="leaderboard-item"><span>Anda</span><span id="playerScore">0 Koin</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong>📝 Log Aktivitas</strong>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+
+  <footer>Prototype — tidak untuk produksi. Data disimpan di localStorage.</footer>
+</div>
+
+<!-- Modal for plot info and tips -->
+<div class="modal-backdrop" id="plotInfoModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('plotInfoModal').style.display='none';">&times;</button>
+    <h3 id="modalPlotTitle">🌱 Informasi Tanaman</h3>
+    <div id="modalPlotContent"></div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   KONFIG & MODEL BARU
+   ========================= */
+const GRID_SIZE = 12;
+const DEFAULT_COINS = 60;
+const STORAGE_KEY = 'farmsim_v2_xp';
+const DEBUG = false;
+
+const cropDB = {
+  corn: { name:'Jagung', daysToMature: 4, price: 12, plantXP: 3, harvestXP: 8,
+          fact: 'Jagung kaya serat yang baik untuk pencernaan dan mencegah sembelit. Kandungannya membantu menurunkan kolesterol dan menjaga kesehatan jantung. Jagung juga mengandung antioksidan yang melindungi mata dan membantu mengendalikan gula darah, sehingga cocok untuk penderita diabetes. Selain itu, jagung menjaga kesehatan tulang dan tekanan darah, serta mencegah penyakit saraf. Dengan manfaat tersebut, jagung menjadi pilihan makanan sehat yang mendukung kesehatan secara keseluruhan.' },
+  wheat:{ name:'Padi', daysToMature: 3, price: 8, plantXP: 2, harvestXP: 5,
+          fact: 'Padi adalah sumber utama karbohidrat global dan menjadi makanan pokok bagi lebih dari setengah penduduk dunia. Dari padi dihasilkan beras yang diolah menjadi nasi, bubur, lontong, hingga berbagai produk turunan lain. Selain sebagai bahan pangan utama, padi juga memiliki peran penting dalam kebudayaan, tradisi, dan ketahanan pangan banyak negara, khususnya di Asia.' },
+  tomato:{ name:'Tomat', daysToMature: 6, price: 20, plantXP: 5, harvestXP: 14,
+           fact: 'Tomat kaya akan likopen, vitamin C, dan kalium yang bermanfaat untuk menjaga kesehatan jantung, menurunkan kolesterol, dan mengontrol tekanan darah. Kandungan vitamin A serta antioksidannya membantu menjaga kesehatan mata dan kulit serta mencegah penuaan dini. Tomat juga meningkatkan sistem kekebalan tubuh, mengontrol gula darah, dan dipercaya dapat menghambat pertumbuhan beberapa jenis kanker. Dengan rendah kalori dan kaya nutrisi, tomat sangat baik dikonsumsi secara rutin untuk kesehatan tubuh secara menyeluruh.' }
+};
+
+const shopItems = [
+  { id:'seed_corn', name:'Bibit Jagung', price:8, desc:'Tanaman dasar, butuh 4 hari', unlockLevel:1 },
+  { id:'seed_wheat', name:'Bibit Padi', price:6, desc:'Cepat tumbuh, murah', unlockLevel:1 },
+  { id:'seed_tomato', name:'Bibit Tomat', price:18, desc:'Lebih lama, bernilai', unlockLevel:1 },
+  { id:'fertilizer', name:'Pupuk', price:25, desc:'Tambah kesuburan (+health semua)', unlockLevel:1 },
+  { id:'sprinkler', name:'Sprinkler Otomatis', price:120, desc:'Siram otomatis tiap tick', unlockLevel:2 },
+  { id:'pesticide', name:'Obat Hama', price:40, desc:'Sembuhkan penyakit tanaman', unlockLevel:3 }
+];
+
+let state = {
+  coins: DEFAULT_COINS,
+  plots: [],
+  lastSaved: Date.now(),
+  weather: { type: 'clear', since: Date.now() },
+  tools: { sprinkler: false },
+  quests: {},
+  timeScaleHours: 1,
+  player: { level:1, xp:0 },
+  inventory: {},
+  // New: Sensor data history for dashboard
+  sensorData: {
+    moistureHistory: [], // Array of {time: timestamp, value: percentage}
+    growthHistory: [],   // Array of {time: timestamp, value: percentage}
+    currentMoisture: 0.6, // Current average soil moisture
+    currentTemp: 25       // Current environmental temperature
+  },
+  totalHarvestValue: 0 // For leaderboard simulation
+};
+
+/* =========================
+   UTILS
+   ========================= */
+function now(){ return Date.now(); }
+function saveState(){ state.lastSaved = now(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); ui.log('Game disimpan'); }
+function loadState(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{
+      const s = JSON.parse(raw);
+      Object.assign(state, s);
+      // ensure structure
+      state.plots = state.plots || Array.from({length:GRID_SIZE}).map(()=>blankPlot());
+      state.player = state.player || {level:1,xp:0};
+      state.inventory = state.inventory || {};
+      state.sensorData = state.sensorData || { moistureHistory: [], growthHistory: [], currentMoisture: 0.6, currentTemp: 25 };
+      state.totalHarvestValue = state.totalHarvestValue || 0;
+      ui.log('Memuat game tersimpan');
+      return;
+    }catch(e){ console.error(e); }
+  }
+  // init
+  state.coins = DEFAULT_COINS;
+  state.plots = Array.from({length:GRID_SIZE}).map(()=>blankPlot());
+  state.weather = { type:'clear', since: now() };
+  state.tools = { sprinkler:false };
+  state.quests = makeDailyQuest();
+  state.timeScaleHours = 1;
+  state.player = { level:1, xp:0 };
+  state.inventory = {};
+  state.sensorData = { moistureHistory: [], growthHistory: [], currentMoisture: 0.6, currentTemp: 25 };
+  state.totalHarvestValue = 0;
+  saveState();
+}
+function blankPlot(){ return { seed:null, plantedAt:0, lastUpdate:0, water:0.6, health:1, growth:0, diseased:false }; }
+function resetState(){ if(!confirm('Reset semua data game?')) return; localStorage.removeItem(STORAGE_KEY); loadState(); renderAll(); ui.log('Game di-reset'); }
+function addXP(x){
+  state.player.xp += x;
+  ui.log('Mendapat XP +'+x);
+  checkLevelUp();
+  saveState();
+}
+function xpForLevel(l){ // simple: 20 * level^1.4
+  return Math.round(20 * Math.pow(l,1.35));
+}
+function checkLevelUp(){
+  let leveled = false;
+  while(state.player.xp >= xpForLevel(state.player.level)){
+    state.player.xp -= xpForLevel(state.player.level);
+    state.player.level += 1;
+    leveled = true;
+    ui.log('Level naik! Sekarang level '+state.player.level);
+  }
+  if(leveled) saveState();
+}
+
+/* =========================
+   Time & Growth logic
+   ========================= */
+function realMsToGameDays(ms){
+  const hours = state.timeScaleHours;
+  return ms / (hours * 3600 * 1000);
+}
+function updatePlotFromTime(plot, elapsedMs){
+  if(!plot.seed) return;
+  const gdays = realMsToGameDays(elapsedMs);
+  const s = cropDB[plot.seed];
+  if(!s) return;
+
+  // Influence of global sensor data
+  const globalMoistureFactor = state.sensorData.currentMoisture >= 0.5 ? 1 : (state.sensorData.currentMoisture >= 0.3 ? 0.7 : 0.4);
+  const globalTempFactor = state.sensorData.currentTemp >= 20 && state.sensorData.currentTemp <= 30 ? 1.1 : 0.9; // Optimal temp range
+
+  const waterFactor = plot.water>=0.5 ? 1 : (plot.water>=0.3 ? 0.6 : 0.25);
+  const weatherFactor = (state.weather.type === 'rain') ? 1.25 : (state.weather.type==='hot' ? 0.85 : 1.0);
+  
+  const growthDaysEquivalent = gdays * waterFactor * weatherFactor * globalMoistureFactor * globalTempFactor;
+  plot.growth += growthDaysEquivalent / s.daysToMature;
+  if(plot.growth>1) plot.growth=1;
+  // disease chance small when wet or hot
+  if(!plot.diseased && Math.random() < 0.0003 * (elapsedMs/1000) && plot.health < 0.5) plot.diseased = true;
+  // health updates
+  if(plot.water < 0.25) { plot.health -= 0.05 * realMsToGameDays(elapsedMs); }
+  if(state.weather.type === 'hot' && plot.water < 0.4) { plot.health -= 0.02 * realMsToGameDays(elapsedMs); }
+  if(state.weather.type === 'rain') { plot.water = Math.min(1, plot.water + 0.25 * realMsToGameDays(elapsedMs)); plot.health = Math.min(1, plot.health + 0.02 * realMsToGameDays(elapsedMs)); }
+  // clamp
+  plot.health = Math.max(0, Math.min(1, plot.health));
+  plot.water = Math.max(0, Math.min(1, plot.water));
+  plot.lastUpdate = now();
+}
+
+/* =========================
+   Actions: plant/water/harvest
+   ========================= */
+function waterPlot(plot, amount=0.4){
+  plot.water = Math.min(1, plot.water + amount);
+  plot.health = Math.min(1, plot.health + 0.04);
+  ui.log('Disiram: +'+Math.round(amount*100)+'%');
+}
+function plantSeed(plot, seedType){
+  if(plot.seed) return ui.log('Plot sudah ditanami');
+  const price = (seedType === 'corn')?8:(seedType==='wheat'?6:18);
+  // check inventory first
+  if(state.inventory[seedType] && state.inventory[seedType]>0){
+    state.inventory[seedType] -= 1;
+  } else {
+    if(state.coins < price) return ui.log('Koin tidak cukup untuk beli bibit (Rp'+price+')');
+    state.coins -= price;
+  }
+  plot.seed = seedType;
+  plot.plantedAt = now();
+  plot.lastUpdate = now();
+  plot.growth = 0;
+  plot.water = 0.6;
+  plot.health = 1;
+  plot.diseased = false;
+  ui.updateCoins();
+  ui.log('Menanam: '+cropDB[seedType].name);
+  addXP(cropDB[seedType].plantXP);
+}
+function harvestPlot(plot){
+  if(!plot.seed) return ui.log('Belum ada tanaman');
+  if(plot.growth < 1) return ui.log('Belum matang');
+  if(plot.diseased){ ui.log('Tanaman sakit, hasil berkurang'); }
+  const s = cropDB[plot.seed];
+  const base = s.price;
+  const yieldAmount = Math.max(1, Math.round(base * (plot.health * (plot.diseased?0.5:1))));
+  state.coins += yieldAmount;
+  state.totalHarvestValue += yieldAmount; // Update total harvest value for leaderboard
+  // give some inventory optionally
+  state.inventory[plot.seed] = (state.inventory[plot.seed]||0) + 1;
+  // xp
+  addXP(s.harvestXP);
+  // reset
+  plot.seed = null;
+  plot.plantedAt = 0;
+  plot.lastUpdate = now();
+  plot.growth = 0;
+  plot.water = 0.3;
+  plot.health = 1;
+  plot.diseased = false;
+  ui.updateCoins();
+  ui.log('Panen! Dapat '+yieldAmount+' koin dan 1 '+s.name+' ke inventory');
+  // quest
+  if(state.quests && state.quests.active && state.quests.active.type === 'harvest'){
+    state.quests.active.progress += 1;
+    if(state.quests.active.progress >= state.quests.active.target){
+      state.quests.active.completed = true;
+      ui.log('Misi harian selesai! Klaim di sisi kanan.');
+    }
+  }
+  saveState();
+}
+
+/* =========================
+   Weather & Quests
+   ========================= */
+function rollWeather(){
+  const options = ['clear','clear','clear','hot','rain'];
+  const pick = options[Math.floor(Math.random()*options.length)];
+  state.weather.type = pick;
+  state.weather.since = now();
+  ui.log('Cuaca berubah: '+pick);
+  saveState();
+  renderWeather();
+}
+function makeDailyQuest(){
+  return {
+    date: new Date().toISOString().slice(0,10),
+    active: { type:'harvest', target:3 + Math.floor(Math.random()*3), progress:0, completed:false },
+    lastCheck: now()
+  };
+}
+function checkQuestDate(){
+  const today = new Date().toISOString().slice(0,10);
+  if(!state.quests || state.quests.date !== today){
+    state.quests = makeDailyQuest();
+    saveState();
+  }
+}
+
+/* =========================
+   Digital Twin & Sensor Data Simulation
+   ========================= */
+function simulateSensorData(){
+  // Simulate average soil moisture based on weather and recent watering
+  let avgMoisture = state.plots.filter(p => p.seed).reduce((sum, p) => sum + p.water, 0);
+  avgMoisture = state.plots.filter(p => p.seed).length > 0 ? avgMoisture / state.plots.filter(p => p.seed).length : 0.5;
+  
+  // Add some randomness and weather influence
+  avgMoisture += (Math.random() - 0.5) * 0.1; // +/- 5%
+  if (state.weather.type === 'rain') avgMoisture += 0.15;
+  if (state.weather.type === 'hot') avgMoisture -= 0.1;
+  avgMoisture = Math.max(0, Math.min(1, avgMoisture)); // Clamp between 0 and 1
+
+  state.sensorData.currentMoisture = avgMoisture;
+
+  // Simulate environmental temperature
+  let currentTemp = state.sensorData.currentTemp;
+  currentTemp += (Math.random() - 0.5) * 2; // +/- 2°C
+  if (state.weather.type === 'hot') currentTemp += 3;
+  if (state.weather.type === 'rain') currentTemp -= 2;
+  currentTemp = Math.max(15, Math.min(35, currentTemp)); // Clamp between 15°C and 35°C
+
+  state.sensorData.currentTemp = currentTemp;
+
+  // Update history for charts
+  const timestamp = new Date().toLocaleTimeString();
+  state.sensorData.moistureHistory.push({ time: timestamp, value: avgMoisture * 100 });
+  
+  let avgGrowth = state.plots.filter(p => p.seed).reduce((sum, p) => sum + p.growth, 0);
+  avgGrowth = state.plots.filter(p => p.seed).length > 0 ? avgGrowth / state.plots.filter(p => p.seed).length : 0;
+  state.sensorData.growthHistory.push({ time: timestamp, value: avgGrowth * 100 });
+
+  // Keep history to a reasonable length (e.g., last 20 points)
+  if (state.sensorData.moistureHistory.length > 20) state.sensorData.moistureHistory.shift();
+  if (state.sensorData.growthHistory.length > 20) state.sensorData.growthHistory.shift();
+
+  ui.updateDashboard();
+}
+
+function getAIRecommendation(){
+  let recommendation = "Tidak ada rekomendasi khusus saat ini.";
+
+  // Prediction based on weather
+  if (state.weather.type === 'rain') {
+    recommendation = "Prediksi AI: Besok akan hujan, tanaman Anda akan tumbuh lebih cepat dan tidak perlu disiram terlalu banyak.";
+  } else if (state.weather.type === 'hot') {
+    recommendation = "Prediksi AI: Cuaca panas diperkirakan berlanjut, pastikan kelembapan tanah tetap optimal untuk mencegah stres tanaman.";
+  } else {
+    recommendation = "Prediksi AI: Kondisi cuaca stabil, pantau kelembapan tanah secara rutin.";
+  }
+
+  // Prediction based on average moisture
+  if (state.sensorData.currentMoisture < 0.4 && state.plots.some(p => p.seed)) {
+    recommendation += " Kelembapan tanah rata-rata rendah, pertimbangkan untuk menyiram semua plot.";
+  } else if (state.sensorData.currentMoisture > 0.8 && state.plots.some(p => p.seed)) {
+    recommendation += " Kelembapan tanah rata-rata tinggi, hindari penyiraman berlebih untuk mencegah busuk akar.";
+  }
+
+  // Prediction based on health
+  const unhealthyPlots = state.plots.filter(p => p.seed && p.health < 0.5).length;
+  if (unhealthyPlots > 0) {
+    recommendation += ` Ada ${unhealthyPlots} tanaman yang kurang sehat, periksa dan gunakan pupuk atau pestisida jika diperlukan.`;
+  }
+
+  return recommendation;
+}
+
+
+/* =========================
+   UI
+   ========================= */
+let moistureChart, growthChart; // Chart.js instances
+
+const ui = {
+  farmEl: document.getElementById('farmGrid'),
+  coinsEl: document.getElementById('coins'),
+  weatherLabel: document.getElementById('weatherLabel'),
+  weatherIcon: document.getElementById('weatherIcon'),
+  weatherVisual: document.getElementById('weatherVisual'),
+  farmHealthEl: document.getElementById('farmHealth'),
+  logEl: document.getElementById('log'),
+  timeEl: document.getElementById('gameTime'),
+  xpFillEl: document.getElementById('xpFill'),
+  levelEl: document.getElementById('playerLevel'),
+  invEl: document.getElementById('inventory'),
+  activeToolEl: document.getElementById('activeTool'),
+  avgMoistureEl: document.getElementById('avgMoisture'),
+  envTempEl: document.getElementById('envTemp'),
+  aiPredictionEl: document.getElementById('aiPrediction'),
+  playerScoreEl: document.getElementById('playerScore'),
+
+  init(){
+    const scaleSel = document.getElementById('timeScale');
+    scaleSel.value = state.timeScaleHours;
+    scaleSel.addEventListener('change', (e)=> { state.timeScaleHours = parseFloat(e.target.value); saveState(); renderAll(); });
+
+    // init plots
+    this.farmEl.innerHTML = '';
+    for(let i=0;i<GRID_SIZE;i++){
+      const plotDiv = document.createElement('div');
+      plotDiv.className = 'plot';
+      plotDiv.dataset.index = i;
+      plotDiv.innerHTML = `
+        <div class="soil">
+          <div class="plant" data-idx="${i}">
+            <span class="sprout" id="sprout${i}"></span>
+          </div>
+          <div class="progress"><i id="prog${i}"></i></div>
+        </div>
+      `;
+      plotDiv.addEventListener('click', ()=> ui.onPlotClick(i));
+      this.farmEl.appendChild(plotDiv);
+    }
+
+    // tools
+    document.querySelectorAll('.tool').forEach(t=>{
+      t.addEventListener('click', ()=> {
+        document.querySelectorAll('.tool').forEach(x=>x.style.boxShadow='none');
+        t.style.boxShadow='inset 0 0 0 2px rgba(0,0,0,0.05)';
+        currentTool = t.dataset.tool;
+        this.activeToolEl.textContent = currentTool;
+        this.log('Tool: '+currentTool);
+      });
+    });
+
+    // shop
+    const shopList = document.getElementById('shopList');
+    shopList.innerHTML = '';
+    shopItems.forEach(it=>{
+      const el = document.createElement('div');
+      el.className='shop-item';
+      el.innerHTML = `<div><strong>${it.name}</strong><div style="font-size:12px;color:var(--muted)">${it.desc}</div></div>
+                      <div><div style="text-align:right">${it.price} 💰<div style="margin-top:6px"><button class="btn secondary buyBtn" data-id="${it.id}" data-price="${it.price}">Beli</button></div></div></div>`;
+      shopList.appendChild(el);
+    });
+    document.querySelectorAll('.buyBtn').forEach(b=>{
+      b.addEventListener('click',(e)=>{
+        const id = b.dataset.id;
+        const price = parseInt(b.dataset.price);
+        const item = shopItems.find(x=>x.id===id);
+        if(state.player.level < (item.unlockLevel||1)) return ui.log('Item terkunci sampai level '+(item.unlockLevel||1));
+        if(state.coins < price) return ui.log('Koin tidak cukup');
+        state.coins -= price;
+        if(id === 'sprinkler'){ state.tools.sprinkler = true; ui.log('Membeli sprinkler'); }
+        if(id === 'fertilizer'){ ui.log('Pupuk diterapkan ke semua plot'); state.plots.forEach(p=>p.health = Math.min(1, p.health+0.2)); }
+        if(id === 'pesticide'){ ui.log('Obat hama & penyakit digunakan'); state.plots.forEach(p=>p.diseased = false); }
+        if(id.startsWith('seed_')){
+          const seed = id.split('_')[1];
+          state.inventory[seed] = (state.inventory[seed]||0) + 3;
+          ui.log('Membeli 3 bibit '+(cropDB[seed]?.name||seed));
+        }
+        ui.updateCoins();
+        saveState();
+        renderAll();
+      });
+    });
+
+    // save/reset/claim
+    document.getElementById('saveBtn').addEventListener('click', saveState);
+    document.getElementById('resetBtn').addEventListener('click', resetState);
+    document.getElementById('claimQuest').addEventListener('click', ()=> {
+      if(state.quests && state.quests.active && state.quests.active.completed){
+        state.coins += 30;
+        state.quests.active = null;
+        ui.log('Hadiah misi klaim: 30 koin');
+        ui.updateCoins();
+        saveState();
+        renderAll();
+      } else ui.log('Misi belum selesai');
+    });
+
+    // default seed selector
+    document.getElementById('defaultSeed').addEventListener('change', (e)=> { defaultSeed = e.target.value; });
+
+    // periodic weather roll
+    setInterval(()=>{ if(Math.random()<0.22) rollWeather(); }, 120000);
+
+    // Initialize charts
+    this.initCharts();
+
+    this.updateCoins();
+    renderAll();
+  },
+
+  initCharts(){
+    const moistureCtx = document.getElementById('moistureChart').getContext('2d');
+    moistureChart = new Chart(moistureCtx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Kelembapan Tanah (%)',
+          data: [],
+          borderColor: 'rgba(47, 154, 63, 1)',
+          backgroundColor: 'rgba(47, 154, 63, 0.2)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100, title: { display: true, text: '%' } },
+          x: { title: { display: true, text: 'Waktu' } }
+        },
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: 'Grafik Kelembapan Tanah Rata-rata' }
+        }
+      }
+    });
+
+    const growthCtx = document.getElementById('growthChart').getContext('2d');
+    growthChart = new Chart(growthCtx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [{
+          label: 'Pertumbuhan Tanaman (%)',
+          data: [],
+          borderColor: 'rgba(240, 173, 78, 1)',
+          backgroundColor: 'rgba(240, 173, 78, 0.2)',
+          fill: true,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, max: 100, title: { display: true, text: '%' } },
+          x: { title: { display: true, text: 'Waktu' } }
+        },
+        plugins: {
+          legend: { display: false },
+          title: { display: true, text: 'Grafik Pertumbuhan Tanaman Rata-rata' }
+        }
+      }
+    });
+  },
+
+  updateCharts(){
+    const moistureLabels = state.sensorData.moistureHistory.map(d => d.time);
+    const moistureValues = state.sensorData.moistureHistory.map(d => d.value);
+    moistureChart.data.labels = moistureLabels;
+    moistureChart.data.datasets[0].data = moistureValues;
+    moistureChart.update();
+
+    const growthLabels = state.sensorData.growthHistory.map(d => d.time);
+    const growthValues = state.sensorData.growthHistory.map(d => d.value);
+    growthChart.data.labels = growthLabels;
+    growthChart.data.datasets[0].data = growthValues;
+    growthChart.update();
+  },
+
+  renderPlot(i){
+    const plot = state.plots[i];
+    const spr = document.getElementById('sprout'+i);
+    const prog = document.getElementById('prog'+i);
+    const plotDiv = this.farmEl.children[i];
+
+    if(!plot.seed){
+      spr.innerHTML = '';
+      plotDiv.style.opacity = 1;
+      prog.style.width = (plot.water*30)+'%';
+    } else {
+      const stage = Math.floor(plot.growth*4);
+      let emoji = '🌱';
+      if(stage === 0) emoji = '🌱';
+      if(stage === 1) emoji = '🌿';
+      if(stage === 2) emoji = '🌿';
+      if(stage === 3) emoji = '🌻';
+      if(stage >=4) emoji = (plot.seed === 'corn' ? '🌽' : plot.seed==='wheat' ? '🌾' : '🍅');
+      spr.innerHTML = `<div style="font-size:${18 + Math.round(plot.growth*18)}px">${emoji}${plot.diseased? ' 🦠':''}</div>
+                       <div style="font-size:11px;color:var(--muted)">${cropDB[plot.seed].name}</div>`;
+      prog.style.width = (Math.round(plot.growth*100))+'%';
+    }
+
+    // soil tint by water
+    const soil = plotDiv.querySelector('.soil');
+    // Menggunakan warna solid atau gradient yang lebih gelap agar tanaman lebih menonjol
+    soil.style.background = `linear-gradient(180deg, #4a2c1a, #2e1b10)`;
+    soil.style.color = 'rgba(255,255,255,0.8)'; /* Pastikan teks di atas tanah tetap terlihat */
+
+    // health border
+    if(plot.health > 0.7) plotDiv.style.borderColor = 'rgba(0,0,0,0.06)';
+    else if(plot.health > 0.35) plotDiv.style.borderColor = '#f0ad4e55';
+    else plotDiv.style.borderColor = '#d9534f55';
+  },
+
+  renderAll(){
+    for(let i=0;i<GRID_SIZE;i++) this.renderPlot(i);
+    this.updateWeatherUI();
+    this.updateFarmHealth();
+    this.renderQuest();
+    this.updateTimeUI();
+    this.updateXPUI();
+    this.renderInventory();
+    this.updateDashboard(); // Update dashboard on every render
+    this.updateLeaderboard(); // Update leaderboard
+  },
+
+  updateCoins(){ document.getElementById('coins').textContent = state.coins; },
+  updateWeatherUI(){ renderWeather(); },
+  updateFarmHealth(){
+    const avg = state.plots.reduce((s,p)=>s+p.health,0)/state.plots.length;
+    const el = this.farmHealthEl;
+    if(avg > 0.7){ el.className='status good'; el.textContent='Sehat'; }
+    else if(avg > 0.35){ el.className='status warn'; el.textContent='Butuh perhatian'; }
+    else { el.className='status bad'; el.textContent='Buruk'; }
+  },
+  renderQuest(){
+    checkQuestDate();
+    const qEl = document.getElementById('dailyQuest');
+    if(!state.quests || !state.quests.active) return qEl.innerHTML = 'Tidak ada misi aktif';
+    const a = state.quests.active;
+    qEl.innerHTML = `<div>${a.type==='harvest' ? 'Panen '+a.target+' tanaman' : 'Misi'}</div>
+                     <div style="font-size:13px;color:var(--muted)">Progress: ${a.progress||0}/${a.target}</div>`;
+  },
+  updateTimeUI(){
+    const display = document.getElementById('gameTime');
+    const d = new Date();
+    display.textContent = d.toLocaleString();
+  },
+  updateXPUI(){
+    const lvl = state.player.level;
+    const cur = state.player.xp;
+    const needed = xpForLevel(lvl);
+    const pct = Math.round((cur / needed) * 100);
+    this.xpFillEl.style.width = Math.min(100, pct) + '%';
+    this.levelEl.textContent = lvl;
+  },
+  renderInventory(){
+    const inv = this.invEl;
+    inv.innerHTML = '';
+    const keys = Object.keys(state.inventory);
+    if(keys.length===0) return inv.innerHTML = '<div style="color:var(--muted)">Kosong</div>';
+    keys.forEach(k=>{
+      const el = document.createElement('div');
+      el.className = 'inv-item';
+      el.innerHTML = `${cropDB[k]?.name || k}: ${state.inventory[k]} <button class="btn secondary small" data-inv="${k}" style="margin-left:8px;padding:4px 6px;font-size:12px">Jual</button>`;
+      inv.appendChild(el);
+    });
+    inv.querySelectorAll('button[data-inv]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const key = b.dataset.inv;
+        const amt = state.inventory[key] || 0;
+        if(amt <= 0) return ui.log('Tidak ada item untuk dijual');
+        const sellPrice = (cropDB[key]?.price) ? Math.round(cropDB[key].price * 0.8) : 5;
+        state.coins += sellPrice;
+        state.inventory[key] -= 1;
+        if(state.inventory[key] <= 0) delete state.inventory[key];
+        ui.updateCoins();
+        ui.log('Menjual 1 '+(cropDB[key]?.name||key)+' seharga '+sellPrice+' koin');
+        saveState();
+        renderAll();
+      });
+    });
+  },
+  updateDashboard(){
+    this.avgMoistureEl.textContent = (state.sensorData.currentMoisture * 100).toFixed(1) + '%';
+    this.envTempEl.textContent = state.sensorData.currentTemp.toFixed(1) + '°C';
+    this.aiPredictionEl.innerHTML = getAIRecommendation();
+    this.updateCharts();
+  },
+  updateLeaderboard(){
+    this.playerScoreEl.textContent = state.totalHarvestValue + ' Koin';
+  },
+  onPlotClick(i){
+    const plot = state.plots[i];
+    const elapsed = now() - (plot.lastUpdate || plot.plantedAt || state.lastSaved);
+    if(elapsed>0) updatePlotFromTime(plot, elapsed);
+
+    if(currentTool === 'bucket'){
+      waterPlot(plot, 0.45);
+      saveState();
+      this.renderPlot(i);
+      return;
+    }
+    if(currentTool === 'sprinkler'){
+      if(!state.tools.sprinkler) return ui.log('Anda belum memiliki sprinkler (beli di toko atau capai level 2)');
+      for(let idx = Math.max(0,i-1); idx<=Math.min(GRID_SIZE-1,i+1); idx++){
+        waterPlot(state.plots[idx], 0.35);
+      }
+      saveState(); this.renderAll(); return;
+    }
+    // hand tool
+    if(!plot.seed){
+      // plant default seed
+      const seedToPlant = defaultSeed || 'corn';
+      // prefer inventory
+      if(state.inventory[seedToPlant] && state.inventory[seedToPlant] > 0){
+        state.inventory[seedToPlant] -= 1;
+        if(state.inventory[seedToPlant] <= 0) delete state.inventory[seedToPlant];
+        plantSeed(plot, seedToPlant);
+      } else {
+        if(confirm('Tanam '+cropDB[seedToPlant].name+' seharga '+ (seedToPlant==='corn'?8:seedToPlant==='wheat'?6:18) +' koin?')){
+          if(state.coins >= (seedToPlant==='corn'?8:seedToPlant==='wheat'?6:18)){
+            state.coins -= (seedToPlant==='corn'?8:seedToPlant==='wheat'?6:18);
+            ui.updateCoins();
+            plantSeed(plot, seedToPlant);
+          } else ui.log('Koin tidak cukup');
+        }
+      }
+      saveState(); this.renderPlot(i); return;
+    } else {
+      if(plot.growth >= 1){
+        if(confirm('Panen tanaman?')){
+          harvestPlot(plot);
+          saveState();
+          renderAll();
+        }
+      } else {
+        // Show educational tip and plot info
+        const modal = document.getElementById('plotInfoModal');
+        document.getElementById('modalPlotTitle').textContent = `🌱 Informasi Tanaman: ${cropDB[plot.seed].name}`;
+        document.getElementById('modalPlotContent').innerHTML = `
+          <p><b>Fakta Edukasi:</b> ${cropDB[plot.seed].fact}</p>
+          <p><b>Pertumbuhan:</b> ${Math.round(plot.growth*100)}%</p>
+          <p><b>Kesehatan:</b> ${Math.round(plot.health*100)}%</p>
+          <p><b>Kelembapan:</b> ${Math.round(plot.water*100)}%</p>
+          <p>${plot.diseased? '<b>Status:</b> SAKIT. Anda bisa gunakan obat hama (beli di toko).' : ''}</p>
+        `;
+        modal.style.display = 'flex';
+      }
+    }
+  },
+  log(msg){
+    const el = this.logEl;
+    const time = new Date().toLocaleTimeString();
+    el.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + el.innerHTML;
+  }
+};
+
+/* =========================
+   Helpers & Render
+   ========================= */
+function renderAll(){
+  // update growth & save
+  const nowTs = now();
+  state.plots.forEach(plot=>{
+    const last = plot.lastUpdate || plot.plantedAt || state.lastSaved;
+    const elapsed = Math.max(0, nowTs - last);
+    if(elapsed>0) updatePlotFromTime(plot, elapsed);
+  });
+  ui.renderAll();
+  saveState();
+}
+function renderWeather(){
+  ui.weatherLabel.textContent = state.weather.type;
+  const icon = document.getElementById('weatherIcon');
+  const rainEls = [document.getElementById('rain1'), document.getElementById('rain2'), document.getElementById('rain3')];
+  if(state.weather.type === 'rain'){
+    icon.textContent = '🌧️';
+    rainEls.forEach(r=>r.style.opacity=1);
+    ui.weatherVisual.style.background = 'linear-gradient(#a6d8ff,#80c0ff)';
+  } else if(state.weather.type === 'hot'){
+    icon.textContent = '☀️';
+    rainEls.forEach(r=>r.style.opacity=0);
+    ui.weatherVisual.style.background = 'linear-gradient(#ffdca6,#ffc06a)';
+  } else {
+    icon.textContent = '🌤️';
+    rainEls.forEach(r=>r.style.opacity=0);
+    ui.weatherVisual.style.background = 'linear-gradient(#bfe3ff,#88c0ff)';
+  }
+}
+function lerpColor(a,b,t){
+  const ah = a.replace('#',''), bh = b.replace('#','');
+  const ar = parseInt(ah.substring(0,2),16), ag = parseInt(ah.substring(2,4),16), ab = parseInt(ah.substring(4,6),16);
+  const br = parseInt(bh.substring(0,2),16), bg = parseInt(bh.substring(2,4),16), bb = parseInt(bh.substring(4,6),16);
+  const rr = Math.round(ar + (br-ar)*t), rg = Math.round(ag + (bg-ag)*t), rb = Math.round(ab + (bb-ab)*t);
+  return `rgb(${rr},${rg},${rb})`;
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* =========================
+   Auto actions tick
+   ========================= */
+let currentTool = 'hand';
+let defaultSeed = 'corn';
+function autoActionsTick(){
+  if(state.tools.sprinkler){
+    state.plots.forEach(p=>{ p.water = Math.min(1, p.water + 0.08); });
+    ui.log('Sprinkler menyiram lahan');
+  }
+  const dryingFactor = (state.weather.type === 'hot') ? 0.02 : 0.01;
+  state.plots.forEach(p=> p.water = Math.max(0, p.water - dryingFactor));
+  state.plots.forEach(p=> { if(p.water < 0.15) p.health = Math.max(0, p.health - 0.02); });
+  // occasional disease propagation if many diseased
+  const diseasedCount = state.plots.filter(p=>p.diseased).length;
+  if(diseasedCount > 0 && Math.random() < 0.02){
+    const candidates = state.plots.filter(p=> !p.diseased && p.seed);
+    if(candidates.length>0) candidates[Math.floor(Math.random()*candidates.length)].diseased = true;
+  }
+  renderAll();
+  simulateSensorData(); // Simulate sensor data on each tick
+}
+setInterval(()=> {
+  const nowTs = now();
+  state.plots.forEach(p=>{
+    const elapsed = nowTs - (p.lastUpdate || state.lastSaved);
+    if(elapsed > 3000) updatePlotFromTime(p, elapsed);
+  });
+  autoActionsTick();
+}, 12000); // Run auto actions and sensor simulation every 12 seconds
+
+/* =========================
+   Init
+   ========================= */
+loadState();
+ui.init();
+ui.log('Game siap — klik plot untuk tanam/siram/panen.');
+
+/* Expose */
+window.renderAll = renderAll;
+</script>
+</body>
+</html>
